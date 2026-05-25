@@ -1,0 +1,11 @@
+{
+  "name": "vpn-proxy-server",
+  "version": "1.0.0",
+  "description": "Secure dual HTTP and SOCKS5 proxy server for IP masking.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {},
+  "private": true
+}

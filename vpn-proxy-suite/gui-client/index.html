@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VPN Super - Secure Tunnel Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- Google Fonts for premium typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome for high quality icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js for real time data visualizer -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Left Navigation Bar -->
+    <aside class="sidebar">
+      <div class="logo">
+        <i class="fa-solid fa-shield-halved glow-icon"></i>
+        <span>SUPER VPN</span>
+      </div>
+      <nav class="nav-menu">
+        <a href="#" class="nav-item active"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+        <a href="#" class="nav-item" id="btn-settings-nav"><i class="fa-solid fa-gear"></i> Settings</a>
+        <a href="#" class="nav-item"><i class="fa-solid fa-circle-info"></i> Guide</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="secure-badge">
+          <i class="fa-solid fa-lock"></i>
+          <span>AES-256 SECURE</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Dashboard Section -->
+    <main class="main-content">
+      <header class="top-bar">
+        <div class="header-title">
+          <h1>VPN Proxy Tunnel</h1>
+          <p>Protect your connection and secure your privacy</p>
+        </div>
+        <div class="connection-pill status-disconnected" id="conn-pill">
+          <span class="dot"></span>
+          <span id="conn-pill-text">Disconnected</span>
+        </div>
+      </header>
+
+      <div class="dashboard-grid">
+        <!-- Center Connection Control Orb -->
+        <section class="card connection-card">
+          <div class="orb-container">
+            <button class="vpn-orb state-disconnected" id="vpn-toggle-btn">
+              <div class="orb-inner">
+                <i class="fa-solid fa-power-off"></i>
+              </div>
+              <div class="orb-ring"></div>
+              <div class="orb-ring-outer"></div>
+            </button>
+            <h2 class="connection-status-text" id="status-title">TAP TO CONNECT</h2>
+            <p class="ip-info" id="current-ip">Your IP: <span id="ip-address">127.0.0.1</span></p>
+          </div>
+          
+          <div class="server-selector" id="server-selector-btn">
+            <div class="server-info">
+              <i class="fa-solid fa-globe server-icon" id="selected-flag"></i>
+              <div>
+                <span class="server-label">Optimal Server</span>
+                <span class="server-name" id="selected-server-name">Optimal Location (Auto)</span>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-right chevron"></i>
+          </div>
+        </section>
+
+        <!-- Right stats section -->
+        <section class="stats-panel">
+          <!-- Small Cards Grid -->
+          <div class="mini-stats-grid">
+            <div class="card mini-card">
+              <div class="card-icon download"><i class="fa-solid fa-arrow-down"></i></div>
+              <div class="card-data">
+                <span class="stat-value" id="stat-download">0.00 MB</span>
+                <span class="stat-label">Total Downloaded</span>
+              </div>
+            </div>
+            
+            <div class="card mini-card">
+              <div class="card-icon upload"><i class="fa-solid fa-arrow-up"></i></div>
+              <div class="card-data">
+                <span class="stat-value" id="stat-upload">0.00 MB</span>
+                <span class="stat-label">Total Uploaded</span>
+              </div>
+            </div>
+
+            <div class="card mini-card">
+              <div class="card-icon latency"><i class="fa-solid fa-gauge-high"></i></div>
+              <div class="card-data">
+                <span class="stat-value" id="stat-latency">-- ms</span>
+                <span class="stat-label">Response Ping</span>
+              </div>
+            </div>
+
+            <div class="card mini-card">
+              <div class="card-icon secure"><i class="fa-solid fa-shield-halved"></i></div>
+              <div class="card-data">
+                <span class="stat-value" id="stat-encryption">None</span>
+                <span class="stat-label">Encryption Level</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Speed Graph -->
+          <div class="card graph-card">
+            <h3>Live Bandwidth Speed</h3>
+            <div class="canvas-container">
+              <canvas id="speed-chart"></canvas>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- SERVER LIST SELECTOR MODAL -->
+  <div class="modal" id="server-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Select Server Location</h2>
+        <button class="close-btn" id="close-server-modal">&times;</button>
+      </div>
+      <div class="server-list" id="servers-container">
+        <!-- Server options will be dynamically rendered -->
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal" id="settings-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Connection Settings</h2>
+        <button class="close-btn" id="close-settings-modal">&times;</button>
+      </div>
+      <form class="settings-form" id="settings-form">
+        <div class="form-group">
+          <label for="settings-host">Proxy Server IP / Hostname</label>
+          <input type="text" id="settings-host" value="127.0.0.1">
+        </div>
+        <div class="form-group">
+          <label for="settings-port">SOCKS5 Port</label>
+          <input type="number" id="settings-port" value="1080">
+        </div>
+        <div class="form-group">
+          <label for="settings-username">Username</label>
+          <input type="text" id="settings-username" value="vpnuser">
+        </div>
+        <div class="form-group">
+          <label for="settings-password">Password</label>
+          <input type="password" id="settings-password" value="supersecurepassword123">
+        </div>
+        <button type="submit" class="submit-btn">Save Configurations</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CLIENT CONNECTION STEPS FOOTER GUIDE -->
+  <div class="quick-setup-guide">
+    <h3><i class="fa-solid fa-circle-question"></i> How to use:</h3>
+    <ol>
+      <li>Run `node local-bridge.js` in your terminal.</li>
+      <li>Configure your system or browser SOCKS proxy setting to IP: <strong>127.0.0.1</strong>, Port: <strong>10800</strong>.</li>
+      <li>Click the connection button above to tunnel all browser requests securely through your server.</li>
+    </ol>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
